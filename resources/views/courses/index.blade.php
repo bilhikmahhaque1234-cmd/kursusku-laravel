@@ -6,7 +6,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h2 class="fw-bold mb-1 text-white">Daftar Kursus</h2>
-        <p class="text-light opacity-75 mb-0">Kelola dan lihat semua daftar kursus yang tersedia di sistem KursusKu.</p>
+        <p class="text-light opacity-75 mb-0">Admin dan Operator dapat memperbarui course. Aksi delete hanya tersedia untuk Admin.</p>
     </div>
     <div class="d-flex align-items-center gap-3">
         <span class="badge bg-secondary fs-6">
@@ -111,13 +111,15 @@
                                     <a href="{{ route('courses.edit', $course) }}" class="btn btn-sm btn-outline-warning">
                                         Edit
                                     </a>
-                                    <form method="POST" action="{{ route('courses.destroy', $course) }}" onsubmit="return confirm('Hapus kursus ini?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">
-                                            Hapus
-                                        </button>
-                                    </form>
+                                    @if(auth()->user()->isAdmin())
+                                        <form method="POST" action="{{ route('courses.destroy', $course) }}" onsubmit="return confirm('Hapus kursus ini?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

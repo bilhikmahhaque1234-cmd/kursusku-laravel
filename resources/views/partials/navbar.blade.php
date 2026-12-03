@@ -21,19 +21,13 @@
                 <li class="nav-item">
                     <a class="nav-link {{ request()->is('/') ? 'active' : '' }}" href="/">Beranda</a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->is('courses*') ? 'active' : '' }}" href="{{ route('courses.index') }}">Daftar Kursus</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->is('enrollments*') ? 'active' : '' }}" href="{{ route('enrollments.index') }}">Enrollment</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->is('pendaftaran*') ? 'active' : '' }}"
-                       href="{{ url('/pendaftaran') }}">Pendaftaran</a>
-                </li>
 
-                {{-- Tombol Login (tampil saat belum login) --}}
+                {{-- Menu untuk Visitor (Belum Login) --}}
                 @guest
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->is('pendaftaran*') ? 'active' : '' }}"
+                           href="{{ route('pendaftaran') }}">Pendaftaran</a>
+                    </li>
                     <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
                         <a class="btn btn-light btn-sm fw-bold px-3" href="{{ route('login') }}">
                             Login
@@ -41,20 +35,53 @@
                     </li>
                 @endguest
 
-                {{-- Menu Profil & Tombol Logout (tampil setelah login) --}}
+                {{-- Menu untuk Staff (Admin & Operator) --}}
                 @auth
                     <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('dashboard') ? 'active fw-bold' : '' }}" href="{{ route('dashboard') }}">
-                            Profil
-                        </a>
+                        <a class="nav-link {{ request()->is('courses*') ? 'active' : '' }}" href="{{ route('courses.index') }}">Course</a>
                     </li>
-                    <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
-                        <form method="POST" action="{{ route('logout') }}" class="d-inline">
-                            @csrf
-                            <button type="submit" class="btn btn-danger btn-sm fw-bold px-3">
-                                Logout
-                            </button>
-                        </form>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->is('participants*') ? 'active' : '' }}" href="{{ route('participants.index') }}">Participant</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->is('enrollments*') ? 'active' : '' }}" href="{{ route('enrollments.index') }}">Enrollment</a>
+                    </li>
+
+                    {{-- Menu Akun Staff hanya tampil untuk Admin --}}
+                    @if(auth()->user()->isAdmin())
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->is('staff*') ? 'active' : '' }}" href="{{ route('staff.index') }}">Akun Staff</a>
+                        </li>
+                    @endif
+
+                    {{-- Dropdown Profil & Logout --}}
+                    <li class="nav-item dropdown ms-lg-3 mt-2 mt-lg-0">
+                        <a class="btn btn-light btn-sm dropdown-toggle fw-semibold d-inline-flex align-items-center gap-2"
+                           href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="badge bg-success rounded-circle">
+                                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                            </span>
+                            <span>{{ auth()->user()->name }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <span class="dropdown-item-text small text-muted">
+                                    Role: <strong>{{ ucfirst(auth()->user()->role) }}</strong>
+                                </span>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{{ route('dashboard') }}">Dashboard & Profil</a>
+                            </li>
+                            <li>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item text-danger fw-semibold">
+                                        Logout
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
                     </li>
                 @endauth
             </ul>

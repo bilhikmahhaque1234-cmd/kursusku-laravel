@@ -3,90 +3,104 @@
 @section('title', 'Pendaftaran - KursusKu')
 
 @section('content')
-<div class="row justify-content-center my-4">
+<div class="row justify-content-center">
     <div class="col-md-6 col-lg-5">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-primary text-white font-weight-bold fs-5">
-                Form Pendaftaran Kursus
-            </div>
+        <div class="card shadow-sm border-0" style="border-top: 4px solid #dc3545 !important;">
             <div class="card-body p-4">
-                @if(session('success'))
-                    <div class="alert alert-success d-flex align-items-center" role="alert">
-                        <div>✓ {{ session('success') }}</div>
+                <h5 class="fw-bold mb-3 pb-2 border-bottom">Form Pendaftaran Kursus</h5>
+
+                @if (session('success'))
+                    <div class="alert alert-success border-0 shadow-sm alert-dismissible fade show" role="alert">
+                        {{ session('success') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
                 @endif
 
-                <form action="{{ route('pendaftaran.store') }}" method="POST">
+                @if (session('error'))
+                    <div class="alert alert-danger border-0 shadow-sm alert-dismissible fade show" role="alert">
+                        {{ session('error') }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif
+
+                @if ($errors->any())
+                    <div class="alert alert-danger border-0 shadow-sm">
+                        <ul class="mb-0 ps-3">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <form method="POST" action="{{ url('/pendaftaran') }}" enctype="multipart/form-data">
                     @csrf
-                    
+
                     <div class="mb-3">
-                        <label for="nama" class="form-label fw-bold">Nama Lengkap *</label>
-                        <input type="text" class="form-control @error('nama') is-invalid @enderror" id="nama" name="nama" value="{{ old('nama') }}" placeholder="Masukkan nama Anda">
-                        @error('nama')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                        <label for="nama" class="form-label fw-semibold">Nama Lengkap <span class="text-danger">*</span></label>
+                        <input type="text"
+                               id="nama"
+                               name="nama"
+                               value="{{ old('nama') }}"
+                               class="form-control @error('nama') is-invalid @enderror"
+                               placeholder="Masukkan nama Anda"
+                               required>
                     </div>
 
                     <div class="mb-3">
-                        <label for="email" class="form-label fw-bold">Alamat Email *</label>
-                        <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email') }}" placeholder="nama@domain.com">
-                        @error('email')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                        <label for="email" class="form-label fw-semibold">Alamat Email <span class="text-danger">*</span></label>
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               value="{{ old('email') }}"
+                               class="form-control @error('email') is-invalid @enderror"
+                               placeholder="nama@domain.com"
+                               required>
                     </div>
 
                     <div class="mb-3">
-                        <label for="kursus" class="form-label fw-bold">Pilihan Kursus *</label>
-                        <select class="form-select @error('kursus') is-invalid @enderror" id="kursus" name="kursus">
+                        <label for="phone" class="form-label fw-semibold">No. HP</label>
+                        <input type="text"
+                               id="phone"
+                               name="phone"
+                               value="{{ old('phone') }}"
+                               class="form-control @error('phone') is-invalid @enderror"
+                               placeholder="08xxxxxxxxxx">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="kursus" class="form-label fw-semibold">Pilihan Kursus <span class="text-danger">*</span></label>
+                        <select id="kursus"
+                                name="kursus"
+                                class="form-select @error('kursus') is-invalid @enderror"
+                                required>
                             <option value="">-- Pilih Program Kursus --</option>
-                            @foreach($courses as $course)
-                                <option value="{{ $course->id }}" {{ old('kursus') == $course->id ? 'selected' : '' }}>{{ $course->code }} — {{ $course->name }}</option>
+                            @foreach ($courses as $course)
+                                <option value="{{ $course->id }}" @selected(old('kursus') == $course->id)>
+                                    {{ $course->code }} - {{ $course->name }} (Rp {{ number_format($course->fee, 0, ',', '.') }})
+                                </option>
                             @endforeach
                         </select>
-                        @error('kursus')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-
-                        {{-- Box penampung sisa kuota kursus --}}
-                        <div id="quota-box" class="alert alert-info mt-3 py-2 px-3" style="display: none;"></div>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100 fw-bold py-2 mt-2">Daftar Sekarang</button>
+                    <div class="mb-4">
+                        <label for="photo" class="form-label fw-semibold">
+                            Foto Participant <small class="text-muted fw-normal">(Opsional)</small>
+                        </label>
+                        <input type="file"
+                               id="photo"
+                               name="photo"
+                               accept=".jpg,.jpeg,.png,.webp"
+                               class="form-control @error('photo') is-invalid @enderror">
+                        <small class="text-muted d-block mt-1">Format: JPG, JPEG, PNG, WEBP (Maks. 2 MB)</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 fw-bold py-2">
+                        Daftar Sekarang
+                    </button>
                 </form>
             </div>
         </div>
     </div>
 </div>
-
-{{-- Script Ajax/Fetch Kuota --}}
-<script>
-    document.getElementById('kursus').addEventListener('change', function () {
-        const courseId = this.value;
-        const box = document.getElementById('quota-box');
-
-        if (!courseId) {
-            box.style.display = 'none';
-            return;
-        }
-
-        fetch(`{{ route('course.availability') }}?course=${encodeURIComponent(courseId)}`, { headers: { 'Accept': 'application/json' } })
-            .then(response => {
-                if (!response.ok) throw new Error('HTTP ' + response.status);
-                return response.json();
-            })
-            .then(data => {
-                box.innerHTML = `<strong>${data.course}</strong> — Tersisa <strong>${data.remaining} kursi</strong>.`;
-                box.style.display = 'block';
-            })
-            .catch(error => {
-                console.error('Error fetching quota:', error);
-                box.textContent = 'Gagal memuat sisa kuota.';
-                box.style.display = 'block';
-            });
-    });
-
-    if (document.getElementById('kursus').value) {
-        document.getElementById('kursus').dispatchEvent(new Event('change'));
-    }
-</script>
 @endsection
