@@ -18,7 +18,7 @@ class CourseController extends Controller
 
         $courses = Course::query()
             ->withCount('enrollments')
-            ->when(! auth()->check(), fn ($query) => $query->where('status', '!=', 'draft'))
+            ->when(! \Illuminate\Support\Facades\Auth::check(), fn ($query) => $query->where('status', '!=', 'draft'))
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('code', 'like', "%{$search}%")
@@ -61,7 +61,7 @@ class CourseController extends Controller
 
     public function show(Course $course)
     {
-        abort_if(! auth()->check() && $course->status === 'draft', 404);
+        abort_if(! \Illuminate\Support\Facades\Auth::check() && $course->status === 'draft', 404);
 
         $course->loadCount('enrollments')->load(['enrollments.participant']);
 
