@@ -22,6 +22,13 @@ class ParticipantController extends Controller
         return view('participants.index', compact('participants', 'q'));
     }
 
+    public function show(Participant $participant)
+    {
+        $participant->load('enrollments.course');
+
+        return view('participants.show', compact('participant'));
+    }
+
     public function create()
     {
         return view('participants.create');

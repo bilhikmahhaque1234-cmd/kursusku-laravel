@@ -23,7 +23,7 @@ Route::get('/api/course-availability', [RegistrationController::class, 'availabi
 
 // Route Autentikasi (Login, Logout, Forgot & Reset Password)
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:6,1')->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
@@ -37,14 +37,14 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile', [AuthController::class, 'updateProfile'])->name('profile.update');
 
     // Course: Admin & Operator bisa lihat, tambah, edit (tanpa delete)
-    Route::resource('courses', CourseController::class)->except(['destroy']);
+    Route::resource('courses', CourseController::class)->except(['destroy', 'index', 'show']);
 
     // Participant: Admin & Operator bisa lihat, tambah, edit (tanpa delete)
-    Route::resource('participants', ParticipantController::class)->except(['destroy', 'show']);
+    Route::resource('participants', ParticipantController::class)->except(['destroy']);
 
     // Enrollment: hanya bisa diakses setelah login sebagai staff
     Route::resource('enrollments', EnrollmentController::class)
-        ->only(['index', 'create', 'store']);
+        ->only(['index', 'create', 'store', 'update']);
 });
 
 // ==================== 3. ROUTE KHUSUS ADMIN ====================
@@ -56,3 +56,22 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     // Kelola akun Admin & Operator hanya untuk Admin
     Route::resource('staff', StaffController::class)->only(['index', 'store', 'update', 'destroy']);
 });
+
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::delete('/enrollments/{enrollment}', [EnrollmentController::class, 'destroy'])->name('enrollments.destroy');
+
+    Route::get('/audit-logs', function (\Illuminate\Http\Request $r) {
+        $logs = \App\Models\AuditLog::query()
+            ->when($r->action, fn ($q, $v) => $q->where('action', $v))
+            ->when($r->module, fn ($q, $v) => $q->where('module', $v))
+            ->when($r->user, fn ($q, $v) => $q->where('user_name', 'like', "%$v%"))
+            ->when($r->date, fn ($q, $v) => $q->whereDate('created_at', $v))
+            ->latest('id')->paginate(15)->withQueryString();
+
+        return view('audit', compact('logs'));
+    })->name('audit.index');
+});
+
+// Katalog kursus publik
+Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
+Route::get('/courses/{course}', [CourseController::class, 'show'])->whereNumber('course')->name('courses.show');

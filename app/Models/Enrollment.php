@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Enrollment extends Model
 {
+    use Auditable;
+
     protected $fillable = [
         'participant_id',
         'course_id',

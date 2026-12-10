@@ -40,6 +40,43 @@
     </div>
 @endif
 
+<div class="row g-3 mb-4">
+    @foreach (['Estimasi Pendapatan' => 'Rp '.number_format($stats['total_revenue'], 0, ',', '.'), 'Tingkat Keterisian' => $stats['occupancy_rate'].'%', 'Total Kuota' => $stats['total_quota'], 'Course Paling Diminati' => $stats['favorite_course'], 'Course Open' => $stats['open_courses'], 'Total Enrollment' => $stats['total_enrollments']] as $label => $value)
+        <div class="col-md-4"><div class="card border-0"><div class="card-body"><small>{{ $label }}</small><h3 class="fw-bold mb-0">{{ $value }}</h3></div></div></div>
+    @endforeach
+    <div class="col-lg-6"><div class="card border-0"><div class="card-body"><h5>Enrollment per Course (Top 6)</h5><canvas id="perCourse"></canvas></div></div></div>
+    <div class="col-lg-6"><div class="card border-0"><div class="card-body"><h5>Trend Enrollment 6 Bulan</h5><canvas id="trend"></canvas></div></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    Chart.defaults.color = '#fff';
+    const options = { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } };
+    new Chart(document.getElementById('perCourse'), { type: 'bar', options, data: { labels: @json($courseChartLabels), datasets: [{ label: 'Peserta', data: @json($courseChartCounts), backgroundColor: '#22d3ee' }] } });
+    new Chart(document.getElementById('trend'), { type: 'line', options, data: { labels: @json($monthlyLabels), datasets: [{ label: 'Enrollment', data: @json($monthlyCounts), borderColor: '#f472b6' }] } });
+</script>
+
+@if ($user->isAdmin())
+<div class="card border-0 mb-4"><div class="card-body">
+    <div class="d-flex justify-content-between mb-2"><h5>Audit Log Terbaru</h5><a href="{{ route('audit.index') }}" class="btn btn-primary btn-sm">Lihat Semua Audit Log</a></div>
+    <div class="table-responsive"><table class="table mb-0">
+        @forelse ($recentLogs as $l)
+            <tr><td>{{ $l->created_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }}</td><td>{{ $l->user_name }}</td><td>{{ $l->action }}</td><td>{{ $l->description }}</td></tr>
+        @empty
+            <tr><td>Belum ada aktivitas.</td></tr>
+        @endforelse
+    </table></div>
+</div></div>
+@endif
+
+<div class="card border-0 mb-4"><div class="card-body">
+    <h5 class="fw-bold">Informasi Profil Pengguna</h5>
+    <table class="table table-borderless mb-0">
+        @foreach (['Nama' => $user->name, 'Email' => $user->email, 'Status Akun' => 'Aktif (Terautentikasi)', 'Terdaftar Sejak' => $user->created_at?->format('d M Y') ?? '-'] as $k => $v)
+            <tr><th style="width:180px">{{ $k }}</th><td>{{ $v }}</td></tr>
+        @endforeach
+    </table>
+</div></div>
+
 {{-- Tabel Matriks Hak Akses Admin & Operator --}}
 <div class="card shadow-sm border-0 mb-4">
     <div class="card-body p-4">

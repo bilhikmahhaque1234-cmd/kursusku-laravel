@@ -59,4 +59,18 @@ class EnrollmentController extends Controller
         return redirect()->route('enrollments.index')
             ->with('success', 'Enrollment berhasil disimpan.');
     }
+
+    public function update(Request $request, Enrollment $enrollment)
+    {
+        $enrollment->update($request->validate(['status' => ['required', 'in:registered,completed']]));
+
+        return back()->with('success', 'Status enrollment diperbarui.');
+    }
+
+    public function destroy(Enrollment $enrollment)
+    {
+        $enrollment->delete();
+
+        return back()->with('success', 'Enrollment dihapus.');
+    }
 }

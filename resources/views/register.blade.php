@@ -81,6 +81,7 @@
                                 </option>
                             @endforeach
                         </select>
+<div id="quota-box" class="form-text fw-bold" aria-live="polite"></div>
                     </div>
 
                     <div class="mb-4">
@@ -103,4 +104,23 @@
         </div>
     </div>
 </div>
+<script>
+    const kursus = document.querySelector('select[name="kursus"]');
+    async function cekKuota() {
+        const box = document.getElementById('quota-box');
+        const id = kursus.value;
+        if (!id) { box.textContent = ''; return; }
+        box.textContent = 'Mengecek kuota...';
+        try {
+            const res = await fetch(`{{ route('course.availability') }}?course=${encodeURIComponent(id)}`);
+            if (!res.ok) throw new Error();
+            const d = await res.json();
+            box.textContent = d.remaining > 0 ? `Sisa kuota: ${d.remaining} dari ${d.quota}` : 'Kuota penuh';
+        } catch (e) {
+            box.textContent = 'Gagal mengecek kuota.';
+        }
+    }
+    kursus.addEventListener('change', cekKuota);
+    cekKuota();
+</script>
 @endsection

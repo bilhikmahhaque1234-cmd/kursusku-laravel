@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Storage;
 
 class Participant extends Model
 {
+    use Auditable;
+
     protected $fillable = [
         'name',
         'email',

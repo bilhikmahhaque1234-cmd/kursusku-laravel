@@ -79,7 +79,8 @@
                             </td>
                             <td class="text-center">
                                 <div class="d-flex gap-1 justify-content-center">
-                                    <a href="{{ route('participants.edit', $participant) }}" class="btn btn-sm btn-outline-warning">
+                                    <a href="{{ route('participants.show', $participant) }}" class="btn btn-sm btn-outline-primary">Detail</a>
+<a href="{{ route('participants.edit', $participant) }}" class="btn btn-sm btn-outline-warning">
                                         Edit
                                     </a>
                                     @if (auth()->user()->isAdmin())

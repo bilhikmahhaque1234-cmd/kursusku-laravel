@@ -52,33 +52,20 @@
     </div>
 
     <div class="row g-4">
-        <div class="col-md-4">
-            <div class="card h-100 course-card-cyber">
-                <div class="card-body p-4 text-white">
-                    <span class="badge bg-dark text-success border border-success font-monospace mb-3">WEB-01</span>
-                    <h5 class="fw-bold mb-2 cyber-font">Web Dasar</h5>
-                    <p class="text-secondary fs-6 mb-0">Belajar struktur HTML dan CSS dasar.</p>
-                </div>
+        @forelse (\App\Models\Course::where('status', 'open')->orderBy('id')->take(6)->get() as $course)
+            <div class="col-md-4">
+                <a href="{{ route('courses.show', $course) }}" class="card h-100 course-card-cyber text-decoration-none">
+                    <div class="card-body p-4 text-white">
+                        <div class="mb-3">@include('partials.course-icon', ['course' => $course, 'size' => 48])</div>
+                        <span class="badge bg-dark text-success border border-success font-monospace mb-3">{{ $course->code }}</span>
+                        <h5 class="fw-bold mb-2 cyber-font">{{ $course->name }}</h5>
+                        <p class="mb-0">{{ \Illuminate\Support\Str::limit($course->description, 80) }}</p>
+                    </div>
+                </a>
             </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100 course-card-cyber">
-                <div class="card-body p-4 text-white">
-                    <span class="badge bg-dark text-success border border-success font-monospace mb-3">PHP-01</span>
-                    <h5 class="fw-bold mb-2 cyber-font">PHP Dasar</h5>
-                    <p class="text-secondary fs-6 mb-0">Belajar variabel, function, form, dan logika PHP.</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card h-100 course-card-cyber">
-                <div class="card-body p-4 text-white">
-                    <span class="badge bg-dark text-success border border-success font-monospace mb-3">LAR-01</span>
-                    <h5 class="fw-bold mb-2 cyber-font">Laravel Fundamental</h5>
-                    <p class="text-secondary fs-6 mb-0">Belajar route, controller, Blade, dan MVC.</p>
-                </div>
-            </div>
-        </div>
+        @empty
+            <p class="text-white">Belum ada kursus yang dibuka.</p>
+        @endforelse
     </div>
 </div>
 @endsection

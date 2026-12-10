@@ -36,7 +36,19 @@
                             <td>{{ $enrollment->course->name }}</td>
                             <td>{{ $enrollment->course->start_date->format('d M Y') }}</td>
                             <td class="text-center">
-                                <span class="badge bg-success px-3 py-2">{{ ucfirst($enrollment->status) }}</span>
+                                <form method="POST" action="{{ route('enrollments.update', $enrollment) }}" class="d-inline">
+                                    @csrf @method('PUT')
+                                    <select name="status" class="form-select form-select-sm d-inline w-auto" onchange="this.form.submit()">
+                                        <option value="registered" @selected($enrollment->status === 'registered')>Registered</option>
+                                        <option value="completed" @selected($enrollment->status === 'completed')>Completed</option>
+                                    </select>
+                                </form>
+                                @if (auth()->user()->isAdmin())
+                                    <form method="POST" action="{{ route('enrollments.destroy', $enrollment) }}" class="d-inline" onsubmit="return confirm('Hapus enrollment ini?')">
+                                        @csrf @method('DELETE')
+                                        <button class="btn btn-sm btn-outline-danger">Hapus</button>
+                                    </form>
+                                @endif
                             </td>
                         </tr>
                     @empty

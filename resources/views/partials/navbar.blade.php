@@ -25,6 +25,9 @@
                 {{-- Menu untuk Visitor (Belum Login) --}}
                 @guest
                     <li class="nav-item">
+                        <a class="nav-link {{ request()->is('courses*') ? 'active' : '' }}" href="{{ route('courses.index') }}">Course</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link {{ request()->is('pendaftaran*') ? 'active' : '' }}"
                            href="{{ route('pendaftaran') }}">Pendaftaran</a>
                     </li>
@@ -47,10 +50,17 @@
                         <a class="nav-link {{ request()->is('enrollments*') ? 'active' : '' }}" href="{{ route('enrollments.index') }}">Enrollment</a>
                     </li>
 
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->is('pendaftaran*') ? 'active' : '' }}" href="{{ route('pendaftaran') }}">Pendaftaran</a>
+                    </li>
+
                     {{-- Menu Akun Staff hanya tampil untuk Admin --}}
                     @if(auth()->user()->isAdmin())
                         <li class="nav-item">
                             <a class="nav-link {{ request()->is('staff*') ? 'active' : '' }}" href="{{ route('staff.index') }}">Akun Staff</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->is('audit-logs*') ? 'active' : '' }}" href="{{ route('audit.index') }}">Audit Log</a>
                         </li>
                     @endif
 

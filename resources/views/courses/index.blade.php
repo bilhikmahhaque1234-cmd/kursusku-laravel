@@ -12,9 +12,9 @@
         <span class="badge bg-secondary fs-6">
             Total Kursus: <strong>{{ $courses->total() }}</strong>
         </span>
-        <a href="{{ route('courses.create') }}" class="btn btn-primary fw-bold px-3 py-2">
+        @auth <a href="{{ route('courses.create') }}" class="btn btn-primary fw-bold px-3 py-2">
             + Tambah Kursus
-        </a>
+        </a> @endauth
     </div>
 </div>
 
@@ -79,7 +79,7 @@
                                 </span>
                             </td>
                             <td>
-                                <div class="fw-bold">{{ $course->name }}</div>
+                                <div class="fw-bold">@include('partials.course-icon', ['course' => $course]){{ $course->name }}</div>
                                 @if($course->description)
                                     <small class="text-muted d-block">{{ Str::limit($course->description, 50) }}</small>
                                 @endif
@@ -108,10 +108,10 @@
                                     <a href="{{ route('courses.show', $course) }}" class="btn btn-sm btn-outline-primary">
                                         Detail
                                     </a>
-                                    <a href="{{ route('courses.edit', $course) }}" class="btn btn-sm btn-outline-warning">
+                                    @auth <a href="{{ route('courses.edit', $course) }}" class="btn btn-sm btn-outline-warning">
                                         Edit
-                                    </a>
-                                    @if(auth()->user()->isAdmin())
+                                    </a> @endauth
+                                    @if(auth()->user()?->isAdmin())
                                         <form method="POST" action="{{ route('courses.destroy', $course) }}" onsubmit="return confirm('Hapus kursus ini?')">
                                             @csrf
                                             @method('DELETE')

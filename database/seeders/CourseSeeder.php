@@ -18,10 +18,12 @@ class CourseSeeder extends Seeder
             ['JS-101',   'JavaScript Dasar',   400000, 20, 'open'],
             ['AJAX-101', 'jQuery dan Ajax',    450000, 20, 'draft'],
             ['API-101',  'REST API Dasar',     550000, 18, 'closed'],
+            ['GIT-101',  'Git dan GitHub',     250000, 30, 'open'],
+            ['PY-101',   'Python Dasar',       450000, 25, 'open'],
         ];
 
         foreach ($courses as $i => $item) {
-            Course::updateOrCreate(
+            Course::firstOrCreate(
                 ['code' => $item[0]],
                 [
                     'name'        => $item[1],

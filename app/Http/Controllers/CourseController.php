@@ -6,6 +6,7 @@ use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class CourseController extends Controller
 {
@@ -16,10 +17,13 @@ class CourseController extends Controller
         $allowedStatuses = ['open', 'closed', 'draft'];
 
         $courses = Course::query()
+            ->withCount('enrollments')
+            ->when(! auth()->check(), fn ($query) => $query->where('status', '!=', 'draft'))
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('code', 'like', "%{$search}%")
-                      ->orWhere('name', 'like', "%{$search}%");
+                      ->orWhere('name', 'like', "%{$search}%")
+                      ->orWhere('instructor', 'like', "%{$search}%");
                 });
             })
             ->when(in_array($status, $allowedStatuses, true), function ($query) use ($status) {
@@ -39,7 +43,17 @@ class CourseController extends Controller
 
     public function store(StoreCourseRequest $request)
     {
-        Course::create($request->validated());
+        $data = $request->validated();
+
+        
+        foreach (['photo', 'icon', 'video'] as $f) {
+            if ($request->hasFile($f)) {
+                if (isset($course) && $course->$f) Storage::disk('public')->delete($course->$f);
+                $data[$f] = $request->file($f)->store('courses', 'public');
+            }
+        }
+
+        $course = Course::create($data);
 
         return to_route('courses.index')
             ->with('success', 'Kursus berhasil ditambahkan.');
@@ -47,6 +61,10 @@ class CourseController extends Controller
 
     public function show(Course $course)
     {
+        abort_if(! auth()->check() && $course->status === 'draft', 404);
+
+        $course->loadCount('enrollments')->load(['enrollments.participant']);
+
         return view('courses.show', compact('course'));
     }
 
@@ -57,7 +75,17 @@ class CourseController extends Controller
 
     public function update(UpdateCourseRequest $request, Course $course)
     {
-        $course->update($request->validated());
+        $data = $request->validated();
+
+        
+        foreach (['photo', 'icon', 'video'] as $f) {
+            if ($request->hasFile($f)) {
+                if (isset($course) && $course->$f) Storage::disk('public')->delete($course->$f);
+                $data[$f] = $request->file($f)->store('courses', 'public');
+            }
+        }
+
+        $course->update($data);
 
         return to_route('courses.show', $course)
             ->with('success', 'Kursus berhasil diperbarui.');
@@ -65,6 +93,10 @@ class CourseController extends Controller
 
     public function destroy(Course $course)
     {
+        $courseLabel = "{$course->code} - {$course->name}";
+
+        Storage::disk('public')->delete(array_filter([$course->photo, $course->icon, $course->video]));
+
         $course->delete();
 
         return to_route('courses.index')
